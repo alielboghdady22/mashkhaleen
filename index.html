@@ -82,19 +82,20 @@ const stocks=[
 ];
 // المؤشرات — حط الأرقام في levels
 const indices=[
-  {name:"إيجي إكس 30",code:"EGX30",desc:"",levels:[]},
+  {name:"إيجي إكس 30",code:"EGX30",desc:"1. الشمعة دي إيه؟\nشمعة ارتدادة حلوة، معناها المشتري سيطر على البياع النهاردة.\n\n2. إمتى نصدقها؟\nلما نخترق 50,326 لفوق، وده هو رقم خط العنق القديم 50,300 اللي كسرناه قبل كده ونزلنا لـ 49,000.\n\n3. أعمل إيه؟\n- ممكن تشتري على أجزاء من دلوقتي\n- أو تستنى الاختراق بتاع 50,326 وتشتري بكميات أكبر\n\n4. أهم شرط:\nوقف الخسارة هو قاع النهاردة 49,085\nلو كسرناه لتحت، يبقى الشمعة دي لاغية وهنكمل نزول.",levels:[49000,49085,50300,50326]},
   {name:"إيجي إكس 70",code:"EGX70",desc:"",levels:[]},
   {name:"مؤشر الشريعة",code:"EGX33",desc:"",levels:[]}
 ];
 const lists={stocks,indices};
 let tab="stocks";
+const fmt=v=>Number(v).toLocaleString("en-US",{minimumFractionDigits:v>=1000?0:2,maximumFractionDigits:2});
 const scale=["#e8452c","#ee7a3a","#f3ad4c","#f7e463","#a9de7f","#4fc1c6","#46a0d0","#3b4fd8"];
 const color=(i,n)=>scale[Math.round(i/(Math.max(n-1,1))*(scale.length-1))];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const el=document.getElementById("cards");
 const big=s=>{
   const lv=[...s.levels].sort((a,b)=>b-a);
-  const rows=lv.map((v,i)=>`<li><i style="background:${color(i,lv.length)}"></i><b>${Number(v).toFixed(2)}</b>${i==0?"<span>أعلى مستوى</span>":i==lv.length-1?"<span>أقل مستوى</span>":""}</li>`).join("");
+  const rows=lv.map((v,i)=>`<li><i style="background:${color(i,lv.length)}"></i><b>${fmt(v)}</b>${i==0?"<span>أعلى مستوى</span>":i==lv.length-1?"<span>أقل مستوى</span>":""}</li>`).join("");
   return `<button class="card" type="button" aria-label="${esc(s.name)}، اضغط للقلب"><div class="in">
     <div class="face front"><div class="nm">${esc(s.name)}</div><div class="cd">${esc(s.code)}</div>${s.desc?`<p class="ds">${esc(s.desc)}</p>`:""}<div class="hint">اضغط للقلب ↺</div></div>
     <div class="face back"><h2>${esc(s.name)}<em>${esc(s.code)}</em></h2>${lv.length?`<ol>${rows}</ol>`:'<div class="none">لسه مفيش أرقام</div>'}<small>اضغط للرجوع</small></div>
