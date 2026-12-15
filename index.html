@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>المشخللين</title>
-<meta name="claude:search" content="A simple Arabic right-to-left page of Egyptian Exchange stock cards. Small tiles show each stock name and ticker code; tapping one opens a large card with an optional short description on the front, which flips on a second tap to reveal the support and resistance price levels the stock moves between. A search box under the title filters cards by name or code. Dark navy ground with a blue to red price ladder, like a trading watchlist of flashcards.">
+<meta name="claude:search" content="A simple Arabic right-to-left page of Egyptian Exchange stock cards. Small tiles show each stock name and ticker code; tapping one opens a large card with an optional short description on the front, which flips on a second tap to reveal the support and resistance price levels the stock moves between. Two tabs split stocks from the market indices (EGX30, EGX70 and the Sharia index), and a search box filters cards by name or code. Dark navy ground with a blue to red price ladder, like a trading watchlist of flashcards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Red+Hat+Display:wght@700;800&display=swap" rel="stylesheet">
@@ -38,6 +38,11 @@ body.lock{overflow:hidden}
 .front .nm{font:900 clamp(32px,7vw,44px)/1.1 "Cairo",sans-serif}
 .front .cd{font:800 22px/1 "Red Hat Display",sans-serif;letter-spacing:.06em;color:#f7e463;direction:ltr}
 .back h2 em{font:800 14px "Red Hat Display",sans-serif;font-style:normal;color:#f7e463;margin-inline-start:8px}
+.tabs{display:flex;justify-content:center;gap:8px;margin:20px auto 0;padding:0 16px}
+.tabs button{min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font:700 16px "Cairo",sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:#f7e463;border-color:#f7e463;color:#0b1433}
+.tabs button:focus-visible{outline:3px solid #f7e463;outline-offset:2px}
+.none{flex:1;display:grid;place-items:center;color:var(--mute);text-align:center}
 .filter{max-width:420px;margin:20px auto 0;display:block;width:calc(100% - 32px)}
 .filter input{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px "Cairo",sans-serif;padding:0 16px}
 .filter input:focus-visible{outline:3px solid #f7e463;outline-offset:2px}
@@ -59,7 +64,8 @@ li span{margin-inline-start:auto;color:var(--mute);font-size:13px}
 <body>
 <header>
 <h1>المشخللين</h1>
-<p>اضغط على السهم عشان يكبر، واضغط تاني عشان تشوف أرقام الدعم والمقاومة</p>
+<p>اضغط على الكارت عشان يكبر، واضغط تاني عشان تشوف أرقام الدعم والمقاومة</p>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-t="stocks" aria-selected="true">الأسهم</button><button type="button" role="tab" data-t="indices" aria-selected="false">المؤشرات</button></div>
 <label class="filter"><input id="q" type="search" placeholder="ابحث بالاسم أو الكود" aria-label="ابحث بالاسم أو الكود" autocomplete="off"></label>
 </header>
 <main id="cards"></main>
@@ -73,6 +79,14 @@ const stocks=[
   {name:"بنيان",code:"BONY",desc:"سهم بنيان ماشي في قناه عرضيه محتواها جنيه او اقل قليلا.\n\nتقريبا كمان السهم لو مكسرش القاع بتاع انهارده يبقي بيكون لينا نموذج دبل بوتوم عند ٣.٦٣ كقاع، وخط عنق عند ٣.٥٢ و هدف في حال اختراق خط العنق عند ٥.٤٠.\n\nوسوف تقابلنا عده مقاومات.",levels:[3.52,3.63,3.80,3.92,4.00,4.08,4.12,4.20,4.25,4.30,4.42,5.40]},
   {name:"القاهرة دواجن",code:"POUL",desc:"هذا مع اعتبار فرض تدعيم ٥.٩١.\n\nارقامنا: ٦.١٠ وهو وقف الخساره للي عايز يشتري الان، حيث تمثل فجوه صنعها الميكر علي جلسه اليوم وعلى فريم نص ساعه.\n\nاختراق ٦.٨٠ باختراق ٧ جنيه اصبحنا مكونين نموذج سنسور هدفه ٨.٠٩.\n\nمع العلم ان كسر ٦.١٠ بكسر ٦ فلات احنا رايحين نجيب قاع اقل من قاع.",levels:[5.91,6.00,6.10,6.21,6.28,6.43,6.53,6.56,6.66,6.80,7.00,8.09]}
 ];
+// المؤشرات — حط الأرقام في levels
+const indices=[
+  {name:"إيجي إكس 30",code:"EGX30",desc:"",levels:[]},
+  {name:"إيجي إكس 70",code:"EGX70",desc:"",levels:[]},
+  {name:"مؤشر الشريعة",code:"EGX33",desc:"",levels:[]}
+];
+const lists={stocks,indices};
+let tab="stocks";
 const scale=["#e8452c","#ee7a3a","#f3ad4c","#f7e463","#a9de7f","#4fc1c6","#46a0d0","#3b4fd8"];
 const color=(i,n)=>scale[Math.round(i/(Math.max(n-1,1))*(scale.length-1))];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -82,18 +96,20 @@ const big=s=>{
   const rows=lv.map((v,i)=>`<li><i style="background:${color(i,lv.length)}"></i><b>${Number(v).toFixed(2)}</b>${i==0?"<span>أعلى مستوى</span>":i==lv.length-1?"<span>أقل مستوى</span>":""}</li>`).join("");
   return `<button class="card" type="button" aria-label="${esc(s.name)}، اضغط للقلب"><div class="in">
     <div class="face front"><div class="nm">${esc(s.name)}</div><div class="cd">${esc(s.code)}</div>${s.desc?`<p class="ds">${esc(s.desc)}</p>`:""}<div class="hint">اضغط للقلب ↺</div></div>
-    <div class="face back"><h2>${esc(s.name)}<em>${esc(s.code)}</em></h2><ol>${rows}</ol><small>اضغط للرجوع</small></div>
+    <div class="face back"><h2>${esc(s.name)}<em>${esc(s.code)}</em></h2>${lv.length?`<ol>${rows}</ol>`:'<div class="none">لسه مفيش أرقام</div>'}<small>اضغط للرجوع</small></div>
   </div></button>`;
 };
-const render=list=>{el.innerHTML=list.length?list.map(s=>`<button class="tile" type="button" data-code="${esc(s.code)}"><span class="nm">${esc(s.name)}</span><span class="cd">${esc(s.code)}</span></button>`).join(""):'<p class="empty">مفيش سهم بالاسم ده</p>'};
+const render=list=>{el.innerHTML=list.length?list.map(s=>`<button class="tile" type="button" data-code="${esc(s.code)}"><span class="nm">${esc(s.name)}</span><span class="cd">${esc(s.code)}</span></button>`).join(""):'<p class="empty">مفيش نتايج</p>'};
 const ov=document.getElementById("ov"),slot=document.getElementById("slot");
 let last=null;
 const open=s=>{slot.innerHTML=big(s);ov.classList.add("open");document.body.classList.add("lock");slot.querySelector(".card").focus()};
 const close=()=>{ov.classList.remove("open");document.body.classList.remove("lock");if(last)last.focus()};
-render(stocks);
+const cur=()=>{const q=norm(document.getElementById("q").value);return lists[tab].filter(s=>norm(s.name).includes(q)||norm(s.code).includes(q))};
 const norm=t=>String(t).toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").trim();
-document.getElementById("q").addEventListener("input",e=>{const q=norm(e.target.value);render(stocks.filter(s=>norm(s.name).includes(q)||norm(s.code).includes(q)))});
-el.addEventListener("click",e=>{const t=e.target.closest(".tile");if(!t)return;last=t;const st=stocks.find(x=>x.code===t.dataset.code);if(st)open(st)});
+document.getElementById("q").addEventListener("input",()=>render(cur()));
+render(cur());
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));render(cur())});
+el.addEventListener("click",e=>{const t=e.target.closest(".tile");if(!t)return;last=t;const st=lists[tab].find(x=>x.code===t.dataset.code);if(st)open(st)});
 slot.addEventListener("click",e=>{const c=e.target.closest(".card");if(c)c.classList.toggle("flip")});
 ov.addEventListener("click",e=>{if(e.target===ov||e.target===slot)close()});
 document.getElementById("x").addEventListener("click",close);
