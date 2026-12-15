@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المشخللين</title>
+<meta name="claude:search" content="A simple Arabic right-to-left page of Egyptian Exchange stock cards. Small tiles show each stock name and ticker code; tapping one opens a large card with an optional short description on the front, which flips on a second tap to reveal the support and resistance price levels the stock moves between. A search box under the title filters cards by name or code. Dark navy ground with a blue to red price ladder, like a trading watchlist of flashcards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Red+Hat+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--card:#14204d;--ink:#f4f6ff;--mute:#a9b3d9;--line:#26336b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 "Cairo",system-ui,sans-serif;overflow-x:clip}
+header{padding:clamp(28px,6vw,64px) 16px 8px;text-align:center}
+h1{font:900 clamp(36px,8vw,56px)/1.05 "Cairo",sans-serif;margin:0}
+header p{margin:10px auto 0;color:var(--mute);max-width:36em}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 56px;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.tile{aspect-ratio:1;border:0;border-radius:16px;padding:12px;cursor:pointer;color:var(--ink);font:inherit;background:linear-gradient(160deg,#3b4fd8,#14204d 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;transition:transform .15s}
+.tile:hover{transform:translateY(-3px)}
+.tile:focus-visible,.x:focus-visible{outline:3px solid #f7e463;outline-offset:3px}
+.tile .nm{font:900 clamp(20px,5vw,26px)/1.15 "Cairo",sans-serif}
+.tile .cd{font:800 16px/1 "Red Hat Display",sans-serif;letter-spacing:.06em;color:#f7e463;direction:ltr}
+.ov{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:rgba(5,9,28,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.ov.open{opacity:1;visibility:visible}
+.ov .card{transform:scale(.85);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.ov.open .card{transform:none}
+.x{position:absolute;top:12px;inset-inline-end:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:var(--ink);font:700 24px/1 sans-serif;cursor:pointer}
+body.lock{overflow:hidden}
+#slot{width:100%;display:grid;place-items:center}
+.card{width:min(100%,420px,calc(86vh*3/4.2),calc(86dvh*3/4.2));aspect-ratio:3/4.2;perspective:1200px;cursor:pointer;border:0;padding:0;background:none;color:inherit;font:inherit;border-radius:22px}
+.card:focus-visible{outline:3px solid #f7e463;outline-offset:4px}
+.in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.card.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:flex;flex-direction:column}
+.front .nm,.front .cd{flex:none}
+.front{background:linear-gradient(160deg,#3b4fd8,#14204d 70%);align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.front .nm{font:900 clamp(32px,7vw,44px)/1.1 "Cairo",sans-serif}
+.front .cd{font:800 22px/1 "Red Hat Display",sans-serif;letter-spacing:.06em;color:#f7e463;direction:ltr}
+.back h2 em{font:800 14px "Red Hat Display",sans-serif;font-style:normal;color:#f7e463;margin-inline-start:8px}
+.filter{max-width:420px;margin:20px auto 0;display:block;width:calc(100% - 32px)}
+.filter input{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px "Cairo",sans-serif;padding:0 16px}
+.filter input:focus-visible{outline:3px solid #f7e463;outline-offset:2px}
+.empty{grid-column:1/-1;color:var(--mute);text-align:center}
+.front .ds{margin:6px 0 0;color:#dde3fb;font-size:14px;line-height:1.7;text-align:start;white-space:pre-line;flex:0 1 auto;overflow-y:auto;overscroll-behavior:contain;padding-inline-end:4px;width:100%}
+.front:has(.ds){justify-content:flex-start;padding-bottom:52px}
+.front .hint{position:absolute;bottom:18px;inset-inline:0;font-size:14px;color:#cfd6f5}
+.back{background:var(--card);transform:rotateY(180deg);padding:18px 18px 14px}
+.back h2{margin:0 0 10px;font:700 20px/1.2 "Cairo",sans-serif;text-align:center}
+ol{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column;gap:6px}
+li{flex:1;display:flex;align-items:center;gap:10px;border-radius:10px;padding:0 12px;background:rgba(255,255,255,.04)}
+li i{width:10px;height:10px;border-radius:50%;flex:none}
+li b{font:800 clamp(18px,4.5vw,22px)/1 "Red Hat Display",sans-serif;direction:ltr;font-variant-numeric:tabular-nums}
+li span{margin-inline-start:auto;color:var(--mute);font-size:13px}
+.back small{display:block;text-align:center;color:var(--mute);font-size:13px;margin-top:8px}
+@media(prefers-reduced-motion:reduce){.in,.ov,.ov .card,.tile{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>المشخللين</h1>
+<p>اضغط على السهم عشان يكبر، واضغط تاني عشان تشوف أرقام الدعم والمقاومة</p>
+<label class="filter"><input id="q" type="search" placeholder="ابحث بالاسم أو الكود" aria-label="ابحث بالاسم أو الكود" autocomplete="off"></label>
+</header>
+<main id="cards"></main>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="كارت السهم"><button class="x" id="x" type="button" aria-label="إغلاق">×</button><div id="slot"></div></div>
+<script>
+{
+// أضف أسهم جديدة هنا — desc: وصف مختصر (اختياري، سيبه فاضي لو مفيش)
+const stocks=[
+  {name:"عامر جروب",code:"AMER",desc:"",levels:[2.40,2.75,3.21,3.55,4.17,4.31,4.52,4.90,5.16,5.35]},
+  {name:"هيرمس",code:"HRHO",desc:"سهم هيرمس من اهم اسهم القطاع المالي غير المصرفي، ولكن يعيبه العرضيه الغير منتهاه.\n\nالسهم اخر فتره كان ماشي في قناه صاعده بدايه من مستويات ال ٢٢ وحتي مستويات ٢٧.٦٠، ثم قام السهم بكسر الحد السفلي لهذه القناه عند مستويات ال ٢٦.٥٠ ثم هبط السهم ل مستويات ٢٤.٢٥.\n\nالسهم عنده هدف هبوطي عند ٢٢ بعد كسر القناه الصاعده لن ولم ينتفي الا في حاله العوده والدخول مره اخري جوه القناه الصاعده.\n\nولكن السهم انهارده عامل نموذج شمعه ابتلاعيه بلعت نزول شمعه امبارح، وفي حاله استكمال الصعود يصبح للسهم مقاومات.",levels:[22,24.25,25.42,26.17,26.50,26.80,27.17,27.60]},
+  {name:"بنيان",code:"BONY",desc:"سهم بنيان ماشي في قناه عرضيه محتواها جنيه او اقل قليلا.\n\nتقريبا كمان السهم لو مكسرش القاع بتاع انهارده يبقي بيكون لينا نموذج دبل بوتوم عند ٣.٦٣ كقاع، وخط عنق عند ٣.٥٢ و هدف في حال اختراق خط العنق عند ٥.٤٠.\n\nوسوف تقابلنا عده مقاومات.",levels:[3.52,3.63,3.80,3.92,4.00,4.08,4.12,4.20,4.25,4.30,4.42,5.40]}
+];
+const scale=["#e8452c","#ee7a3a","#f3ad4c","#f7e463","#a9de7f","#4fc1c6","#46a0d0","#3b4fd8"];
+const color=(i,n)=>scale[Math.round(i/(Math.max(n-1,1))*(scale.length-1))];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const el=document.getElementById("cards");
+const big=s=>{
+  const lv=[...s.levels].sort((a,b)=>b-a);
+  const rows=lv.map((v,i)=>`<li><i style="background:${color(i,lv.length)}"></i><b>${Number(v).toFixed(2)}</b>${i==0?"<span>أعلى مستوى</span>":i==lv.length-1?"<span>أقل مستوى</span>":""}</li>`).join("");
+  return `<button class="card" type="button" aria-label="${esc(s.name)}، اضغط للقلب"><div class="in">
+    <div class="face front"><div class="nm">${esc(s.name)}</div><div class="cd">${esc(s.code)}</div>${s.desc?`<p class="ds">${esc(s.desc)}</p>`:""}<div class="hint">اضغط للقلب ↺</div></div>
+    <div class="face back"><h2>${esc(s.name)}<em>${esc(s.code)}</em></h2><ol>${rows}</ol><small>اضغط للرجوع</small></div>
+  </div></button>`;
+};
+const render=list=>{el.innerHTML=list.length?list.map(s=>`<button class="tile" type="button" data-code="${esc(s.code)}"><span class="nm">${esc(s.name)}</span><span class="cd">${esc(s.code)}</span></button>`).join(""):'<p class="empty">مفيش سهم بالاسم ده</p>'};
+const ov=document.getElementById("ov"),slot=document.getElementById("slot");
+let last=null;
+const open=s=>{slot.innerHTML=big(s);ov.classList.add("open");document.body.classList.add("lock");slot.querySelector(".card").focus()};
+const close=()=>{ov.classList.remove("open");document.body.classList.remove("lock");if(last)last.focus()};
+render(stocks);
+const norm=t=>String(t).toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").trim();
+document.getElementById("q").addEventListener("input",e=>{const q=norm(e.target.value);render(stocks.filter(s=>norm(s.name).includes(q)||norm(s.code).includes(q)))});
+el.addEventListener("click",e=>{const t=e.target.closest(".tile");if(!t)return;last=t;const st=stocks.find(x=>x.code===t.dataset.code);if(st)open(st)});
+slot.addEventListener("click",e=>{const c=e.target.closest(".card");if(c)c.classList.toggle("flip")});
+ov.addEventListener("click",e=>{if(e.target===ov||e.target===slot)close()});
+document.getElementById("x").addEventListener("click",close);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ov.classList.contains("open"))close()});
+}
+</script>
+</body>
+</html>
